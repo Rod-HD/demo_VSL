@@ -1,0 +1,7 @@
+architecture: bilstm
+num_classes: 546
+d_model: 320
+hidden_size: 256
+num_layers: 2
+dropout: 0.10
+mobile_compatible: true

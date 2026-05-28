@@ -1,0 +1,20 @@
+run_id: eval_default
+seed: 42
+
+logging:
+  level: INFO
+
+eval:
+  num_classes: 546
+  logits_path: null
+  labels_path: null
+  output_dir: runs/eval_default
+  benchmark_path: runs/benchmark.csv
+  benchmark:
+    extractor: unknown
+    architecture: unknown
+    params: null
+    vram_peak_gb: null
+    mobile_compatible: null
+    cpu_latency_ms: null
+    git_sha: unknown

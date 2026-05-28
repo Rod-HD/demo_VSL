@@ -1,0 +1,59 @@
+# Example external ingestion run config (task 3.10).
+#
+# Drives `scripts/run_ingest.py` against the four external Vietnamese Sign
+# Language datasets (Multi-VSL, VSL400, VOYA_VSL, QIPEDC). Override any
+# value from the command line with an OmegaConf dotlist, or set
+# `--out-root` / `--skip-download` flags:
+#
+#     python scripts/run_ingest.py --config configs/runs/example_ingest.yaml
+#     python scripts/run_ingest.py --config configs/runs/example_ingest.yaml \
+#         --skip-download
+#     python scripts/run_ingest.py --config configs/runs/example_ingest.yaml \
+#         ingestion.unmapped_policy=quarantine
+#
+# All paths are resolved relative to the project root (D:/Duy/LVCF/DACD/model)
+# and asserted to live under it (Requirement 11.6).
+#
+# Validates: Requirements 2.1, 2.5.
+# Design: Component 2 External Ingestion Pipeline.
+
+run_id: example_ingest
+seed: 42
+
+logging:
+  level: INFO
+
+ingestion:
+  # One entry per external source. The `name` selects the adapter class;
+  # `staging_dir` is the per-adapter directory under `external/`.
+  adapters:
+    - name: multi_vsl
+      staging_dir: external/multi_vsl
+      hf_repo_id: Etdihatthoc/Multi-VSL
+    - name: vsl400
+      staging_dir: external/vsl400
+      record_id: "17943574"
+    - name: voya_vsl
+      staging_dir: external/voya_vsl
+      repo_id: Kateht/VOYA_VSL
+      split: train
+    - name: qipedc
+      staging_dir: external/qipedc
+
+  # Alias-table for mapping external labels onto the 546-class Nam vocabulary
+  # (Requirement 2.2, 2.3).
+  alias_table_path: configs/ingestion/alias_table.yaml
+
+  # Policy for external samples whose label has no entry in the alias table:
+  #   * drop       - exclude from the merged manifest, log the exclusion
+  #   * quarantine - hold back for human review
+  unmapped_policy: drop
+
+  # Local 546-class manifest produced by Phase 1 curation. Merged with the
+  # external manifests into data/manifests/final_merged.parquet
+  # (Requirement 2.5).
+  local_manifest_path: data/manifests/nam_546_local.parquet
+
+  # Output root. The pipeline writes data/manifests/ and data/reports/
+  # under this directory. Override at the CLI with `--out-root`.
+  out_root: data/

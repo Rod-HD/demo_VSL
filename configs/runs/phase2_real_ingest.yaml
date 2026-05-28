@@ -1,0 +1,54 @@
+# Phase 2 REAL external ingestion run config (task 3.11).
+#
+# Drives the real Phase 2 downloads against every external dataset named in
+# the spec:
+#   - Multi-VSL (HF: Etdihatthoc/Multi-VSL, with git+lfs fallback)
+#   - VSL400    (Zenodo record 17943574)
+#   - VOYA_VSL  (HF: Kateht/VOYA_VSL, keypoint-only)
+#   - QIPEDC    (Kaggle: aresusayhi/vsl-vietnamese-sign-languages)
+#
+# Training vocabulary is selected from all merged labels. Labels no longer
+# need to exist in the local/QIPEDC source vocabulary first: if a label has no
+# alias entry, it is normalized and kept, then final_trainable.parquet retains
+# every label with at least min_samples_per_class real samples.
+#
+# All paths are resolved relative to the project root (D:/Duy/LVCF/DACD/model)
+# and asserted to live under it (Requirement 11.6).
+#
+# Validates: Requirements 1.6, 2.1, 2.5.
+# Design: Component 2 External Ingestion Pipeline.
+
+run_id: phase2_real_ingest
+seed: 42
+
+logging:
+  level: INFO
+
+ingestion:
+  adapters:
+    - name: multi_vsl
+      staging_dir: external/multi_vsl
+      # The HF mirror Etdihatthoc/Multi-VSL is often protected; skip it and
+      # use the public WACV 2025 GitHub repo + git-lfs pull.
+      hf_repo_id: null
+      git_url: https://github.com/Etdihatthoc/Multi-VSL_WACV_2025.git
+    - name: vsl400
+      staging_dir: external/vsl400
+      record_id: "17943574"
+    - name: voya_vsl
+      staging_dir: external/voya_vsl
+      repo_id: Kateht/VOYA_VSL
+    - name: qipedc
+      staging_dir: external/qipedc
+      kaggle_executable: .venv/Scripts/kaggle.exe
+
+  alias_table_path: configs/ingestion/alias_table.yaml
+
+  # Keep external labels even when they are not in the local/QIPEDC source
+  # vocabulary. Alias entries still win when present.
+  map_unmapped_to_normalized: true
+
+  unmapped_policy: drop
+  min_samples_per_class: 30
+  local_manifest_path: data/manifests/nam_546_local.parquet
+  out_root: data/

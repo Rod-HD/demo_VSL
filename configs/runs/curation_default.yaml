@@ -1,0 +1,33 @@
+# Default curation run config (task 2.10).
+#
+# Drives `scripts/run_curation.py` end-to-end against the local
+# `Dataset/label.xlsx` and `Dataset/Video/Nam/` source. Override any value
+# from the command line with an OmegaConf dotlist:
+#
+#     python scripts/run_curation.py --config configs/runs/curation_default.yaml \
+#         curation.expected_vocab_size=546
+#
+# All paths are resolved relative to the project root (D:/Duy/LVCF/DACD/model)
+# and asserted to live under it (Requirement 11.6).
+
+run_id: curation_default
+seed: 42
+
+logging:
+  level: INFO
+
+curation:
+  # Source spreadsheet that drives the 546-class Nam-dialect vocabulary.
+  label_xlsx: Dataset/label.xlsx
+  # Directory holding the on-disk Nam-dialect source videos.
+  video_root: Dataset/Video/Nam
+  # Output Parquet manifest path (Requirement 1.5).
+  manifest_output: data/manifests/nam_546_local.parquet
+  # CSV listing retained rows whose video is absent from disk (Requirement 1.3).
+  missing_files_report: data/reports/missing_files_report.csv
+  # CSV listing rows dropped by the deduplication step (Requirement 1.4).
+  dedup_log: data/reports/dedup_log.csv
+  # Pinned vocabulary size; the pipeline exits non-zero on a mismatch.
+  expected_vocab_size: 546
+  # Manifest schema/version stamp embedded in every row.
+  manifest_version: "1.0"

@@ -1,0 +1,6 @@
+architecture: stgcn
+num_classes: 546
+channels: [64, 64, 128, 256]
+temporal_kernel: 9
+dropout: 0.10
+mobile_compatible: conditional

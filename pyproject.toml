@@ -1,0 +1,110 @@
+# =============================================================================
+# pyproject.toml - Vietnamese Sign Language Recognition (`vsl` package)
+# -----------------------------------------------------------------------------
+# This file declares the project metadata (PEP 621) and configures the
+# tooling used in the repo (setuptools, pytest, ruff). It does NOT pin the
+# heavy runtime dependencies; those live in `requirements.txt` so that the
+# CUDA-12.1 PyTorch wheels and MMPose/MediaPipe versions stay reproducible.
+#
+# References:
+#   * Requirement 11.6 - repository structure / packaging
+#   * design.md - "Architecture - Repository Structure"
+#   * design.md - "Cross-cutting Concerns - Configuration System"
+# =============================================================================
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vsl"
+version = "0.1.0"
+description = "Vietnamese Sign Language Recognition - 546-class Nam-dialect classifier with keypoint-based pipelines"
+requires-python = ">=3.10,<3.12"
+license = { text = "Proprietary" }
+authors = [
+    { name = "VSL Project" },
+]
+keywords = ["sign-language", "vietnamese", "keypoint", "mediapipe", "mmpose", "pytorch"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Private :: Do Not Upload",
+]
+# Heavy runtime dependencies (torch+cu121, mediapipe, mmpose, ...) are managed
+# in requirements.txt because they need an extra-index-url and platform-specific
+# wheels. Keeping `dependencies` empty lets `pip install -e .` succeed on a
+# venv that already ran `scripts/install.py`.
+dependencies = []
+
+# -----------------------------------------------------------------------------
+# Setuptools - src/ layout, package discovery rooted at src/
+# -----------------------------------------------------------------------------
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["vsl*"]
+exclude = ["tests*"]
+
+# -----------------------------------------------------------------------------
+# Pytest - markers and test discovery
+# -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "integration: integration tests that touch real data, external services, or GPU",
+    "slow: tests that take more than a few seconds to run",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+# -----------------------------------------------------------------------------
+# Ruff - line length 100, sensible default lint rules
+# -----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    ".venv",
+    "external",
+    "runs",
+    "data",
+    "notebooks",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "E501",  # line length is enforced by the formatter
+    "B008",  # function call in default argument (common in FastAPI / Pydantic)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]  # allow `assert False` style in tests
+"__init__.py" = ["F401"]  # re-exports
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

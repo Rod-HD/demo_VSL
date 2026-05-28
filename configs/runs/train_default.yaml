@@ -1,0 +1,41 @@
+run_id: train_default
+seed: 42
+
+logging:
+  level: INFO
+
+model:
+  architecture: bilstm
+  k: 80
+  d: 3
+  num_classes: 336
+  d_model: 320
+  hidden_size: 256
+  num_layers: 2
+  dropout: 0.10
+
+data:
+  manifest_path: data/manifests/final_trainable_extracted.parquet
+  split_path: data/splits/signer_holdout_default.parquet
+  keypoint_root: data/keypoints
+  backend: mediapipe
+  target_frames: 30
+  num_workers: 0
+  shuffle_train: true
+
+training:
+  epochs: 1
+  lr: 0.0003
+  weight_decay: 0.0001
+  grad_accum_steps: 1
+  amp: true
+  early_stopping_patience: 10
+  batch_size: 16
+  device: auto
+
+benchmark_path: runs/benchmark.csv
+
+benchmark:
+  extractor: mediapipe
+  architecture: bilstm
+  cpu_latency_ms:

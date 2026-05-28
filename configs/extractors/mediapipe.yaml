@@ -1,0 +1,56 @@
+# MediaPipe Holistic keypoint schemas.
+#
+# Indices are source-region indices from MediaPipe outputs:
+# - pose indices refer to the 33-point pose landmark list.
+# - hand indices refer to each 21-point hand landmark list.
+# - face indices refer to the 468-point face mesh landmark list.
+#
+# Validates: Requirements 3.1, 3.2.
+# Design: Component 3 - MediaPipeHolisticExtractor.
+
+backend: mediapipe
+extractor_name: mediapipe_holistic
+default_schema: mediapipe_holistic_balanced
+imputation_max_gap_frames: 5
+
+source:
+  pose_keypoints: 33
+  left_hand_keypoints: 21
+  right_hand_keypoints: 21
+  face_keypoints: 468
+  coordinate_dim: 3
+
+common:
+  hand_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  pose_arm_indices: [11, 12, 13, 14, 15, 16]
+  pose_head_arm_indices: [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16]
+  face_lips_10: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375]
+  face_lips_20: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 78, 95, 88, 178, 87, 14, 317, 402, 318, 324]
+  face_eyebrow_6: [70, 63, 105, 336, 296, 300]
+  face_eye_anchors_4: [33, 133, 362, 263]
+  face_nose_2: [1, 168]
+
+schemas:
+  mediapipe_holistic_full:
+    schema_name: mediapipe_holistic_full
+    schema_dim: [543, 3]
+    pose_indices: all
+    left_hand_indices: all
+    right_hand_indices: all
+    face_subset_indices: all
+
+  mediapipe_holistic_balanced:
+    schema_name: mediapipe_holistic_balanced
+    schema_dim: [80, 3]
+    pose_indices: ${common.pose_arm_indices}
+    left_hand_indices: ${common.hand_indices}
+    right_hand_indices: ${common.hand_indices}
+    face_subset_indices: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 70, 63, 105, 336, 296, 300, 33, 133, 362, 263, 1, 168]
+
+  mediapipe_holistic_minimal:
+    schema_name: mediapipe_holistic_minimal
+    schema_dim: [63, 3]
+    pose_indices: ${common.pose_head_arm_indices}
+    left_hand_indices: ${common.hand_indices}
+    right_hand_indices: ${common.hand_indices}
+    face_subset_indices: ${common.face_lips_10}

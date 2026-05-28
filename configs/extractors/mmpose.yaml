@@ -1,0 +1,61 @@
+# MMPose RTMPose COCO-WholeBody keypoint schemas.
+#
+# Indices refer to COCO-WholeBody source indices:
+# - body: 0..16
+# - foot: 17..22
+# - face: 23..90
+# - left hand: 91..111
+# - right hand: 112..132
+#
+# Validates: Requirements 3.1, 3.2.
+# Design: Component 3 - MMPoseRTMPoseExtractor.
+
+backend: mmpose
+extractor_name: mmpose_rtmpose
+default_schema: mmpose_wholebody_balanced
+imputation_max_gap_frames: 5
+
+source:
+  body_keypoints: 17
+  foot_keypoints: 6
+  face_keypoints: 68
+  left_hand_keypoints: 21
+  right_hand_keypoints: 21
+  coordinate_dim: 2
+
+common:
+  left_hand_indices: [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+  right_hand_indices: [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132]
+  pose_arm_indices: [5, 6, 7, 8, 9, 10]
+  pose_head_arm_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  face_lips_10: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
+  face_lips_20: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67]
+  face_eyebrow_6: [17, 19, 21, 22, 24, 26]
+  face_eye_anchors_4: [36, 39, 42, 45]
+  face_nose_2: [30, 33]
+
+schemas:
+  mmpose_wholebody_full:
+    schema_name: mmpose_wholebody_full
+    schema_dim: [133, 2]
+    wholebody_indices: all
+    pose_indices: all
+    left_hand_indices: all
+    right_hand_indices: all
+    face_subset_indices: all
+
+  mmpose_wholebody_balanced:
+    schema_name: mmpose_wholebody_balanced
+    schema_dim: [80, 2]
+    pose_indices: ${common.pose_arm_indices}
+    left_hand_indices: ${common.left_hand_indices}
+    right_hand_indices: ${common.right_hand_indices}
+    face_subset_indices: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 17, 19, 21, 22, 24, 26, 36, 39, 42, 45, 30, 33]
+
+  mmpose_wholebody_minimal:
+    schema_name: mmpose_wholebody_minimal
+    schema_dim: [63, 2]
+    pose_indices: ${common.pose_head_arm_indices}
+    left_hand_indices: ${common.left_hand_indices}
+    right_hand_indices: ${common.right_hand_indices}
+    face_subset_indices: ${common.face_lips_10}

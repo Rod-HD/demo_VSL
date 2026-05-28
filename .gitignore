@@ -1,0 +1,95 @@
+# =============================================================================
+# .gitignore - Vietnamese Sign Language Recognition
+# -----------------------------------------------------------------------------
+# Excludes virtualenvs, downloaded external datasets, generated artifacts,
+# and large binary outputs that should never enter version control.
+#
+# References:
+#   * Requirement 11.6 - repository structure
+#   * design.md - "Architecture - Repository Structure"
+# =============================================================================
+
+# ---- Virtual environment (Python 3.11, D-drive only) ------------------------
+.venv/
+venv/
+env/
+
+# ---- External datasets (downloaded by Component 2 ingestion adapters) -------
+/external/
+
+# ---- Run artifacts (training logs, checkpoints, profiles) -------------------
+/runs/
+
+# ---- Generated data products (reproducible from manifests + configs) --------
+data/keypoints/
+data/augmented/
+data/splits/
+
+# ---- Heavy binary formats (keypoints, parquet manifests, ONNX exports) ------
+# Note: tracked manifest files under data/manifests/ are the source of truth
+# and should be committed. Other parquet outputs are gitignored.
+*.npz
+*.parquet
+*.onnx
+*.h5
+*.hdf5
+*.pt
+*.pth
+
+# ---- Python caches ----------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Build / packaging artifacts --------------------------------------------
+*.egg-info/
+*.egg
+dist/
+build/
+pip-wheel-metadata/
+
+# ---- Coverage and test reports ----------------------------------------------
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+
+# ---- IDEs / editors ---------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- OS-level cruft ---------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---- Allow critical manifests to be tracked ---------------------------------
+# Manifest parquet files under data/manifests/ ARE part of the spec deliverable
+# and should be committable. Re-include them explicitly here.
+!data/manifests/
+!data/manifests/**/*.parquet
+
+# ---- Allow tracked configs and reports --------------------------------------
+!data/reports/
+!data/reports/**/*.csv
+!data/reports/**/*.json
+
+# ---- Local/private project state -------------------------------------------
+# Keep datasets, generated artifacts, and local test caches out of the public
+# repository.
+.hypothesis/
+/Dataset/
+/data/
+/external/
+/runs/

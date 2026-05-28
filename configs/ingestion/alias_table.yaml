@@ -1,0 +1,36 @@
+# =============================================================================
+# alias_table.yaml - External label -> Nam-dialect canonical label
+# -----------------------------------------------------------------------------
+# Used by the External Ingestion Pipeline (design Component 2) to bridge
+# external dataset labels (Multi-VSL, VSL400, VOYA_VSL, QIPEDC) into the
+# 546-class Nam-dialect target vocabulary.
+#
+# Matching uses the canonical curation normalizer
+# (`vsl.curation.normalize.normalize_label`): NFC -> strip -> collapse internal
+# whitespace -> lowercase ASCII letters (preserve Vietnamese diacritics). YAML
+# keys are normalized at load time, so variations like "Xin Chao" and
+# "  xin chao  " resolve to the same alias entry.
+#
+# The reserved key `unmapped` configures the policy applied to external
+# samples whose label is not present in this table:
+#
+#   * `drop`        - exclude the sample from the merged manifest and
+#                     record the exclusion reason (default; Requirement 2.3).
+#   * `quarantine`  - route the sample to a hold-back report for human
+#                     review before inclusion / exclusion is decided.
+#
+# Validates: Requirements 2.2, 2.3.
+# Design: Component 2 External Ingestion Pipeline - Label alias table.
+# =============================================================================
+
+# A handful of common Vietnamese signs whose external (ASCII / non-diacritic)
+# spellings need to be folded into the canonical Nam-dialect form. This file
+# is intentionally a stub - operators extend it as new external sources land,
+# guided by the merged-manifest exclusion log.
+"xin chao": "xin chào"
+"cam on": "cảm ơn"
+"tam biet": "tạm biệt"
+"xin loi": "xin lỗi"
+
+unmapped:
+  policy: drop

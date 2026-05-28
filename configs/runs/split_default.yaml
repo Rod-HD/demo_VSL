@@ -1,0 +1,13 @@
+run_id: split_default
+seed: 42
+
+logging:
+  level: INFO
+
+split:
+  split_id: signer_holdout_default
+  manifest_path: data/manifests/final_trainable_extracted.parquet
+  output_path: data/splits/signer_holdout_default.parquet
+  splitter:
+    name: signer_holdout
+    ratios: [0.70, 0.15, 0.15]

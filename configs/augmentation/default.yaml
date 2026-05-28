@@ -1,0 +1,27 @@
+# Default keypoint augmentation config (task 5.10).
+#
+# All transforms are label-preserving for sign language semantics. Horizontal
+# flip, mirror, and arbitrary rotation are intentionally rejected by validators.
+
+min_samples_per_class: 30
+output_root: data/augmented
+keypoint_root: data/keypoints
+backends:
+  - mediapipe
+  - mmpose
+transforms:
+  - name: gaussian_coord_noise
+    enabled: true
+    std: 0.01
+  - name: temporal_jitter
+    enabled: true
+    drop_prob: 0.05
+    dup_prob: 0.05
+    max_change_ratio: 0.10
+  - name: speed_scaling
+    enabled: true
+    factor_range: [0.90, 1.10]
+  - name: bone_length_perturbation
+    enabled: true
+    percent_band: 0.08
+    face_percent_band: 0.03
